@@ -12,7 +12,7 @@ A Node.js + Express + MongoDB starter for the CMEAZ landing-page authentication 
 - Protected `/api/users/me` endpoint
 - OTP hashing, expiry, and incorrect-attempt limit
 - Development OTP returned in API response for local testing only
-- Helmet, CORS, and basic API rate limiting
+- Helmet, CORS, and per-IP rate limiting on OTP request and verification endpoints
 
 ## 1. Requirements
 
@@ -41,6 +41,7 @@ Copy-Item .env.example .env
 ```
 
 Use long, random values for `JWT_SECRET` and `OTP_SECRET`. Do not commit `.env` to Git.
+Set `CONNECT_DB=true` when you want the server to connect to MongoDB. The example enables it, so make sure the local database is running before starting the API.
 
 For local MongoDB, the example URI is:
 
@@ -94,9 +95,9 @@ Doctor sign-in:
 
 Organizer sign-up/sign-in uses `"role": "EVENT_ORGANIZER"`.
 
-In development, the response includes `developmentOtp`. This is deliberately disabled in production.
+In development, the response includes `developmentOtp`, `expiresInSeconds`, and `resendAvailableInSeconds`. OTP values are not created or returned outside development until a delivery provider is configured.
 
-### Verify OTP and create a Doctor account
+### Verify OTP for sign-in or sign-up
 
 `POST /api/auth/otp/verify`
 
@@ -105,7 +106,19 @@ In development, the response includes `developmentOtp`. This is deliberately dis
   "mobile": "+919876543210",
   "role": "DOCTOR",
   "purpose": "SIGN_UP",
-  "otp": "123456",
+  "otp": "123456"
+}
+```
+
+For sign-in, the response contains the access `token` and `user`. For sign-up, successful OTP verification returns a single-use `registrationToken` valid for 10 minutes; submit the user profile next. The older combined flow that also sends `profile` to this endpoint remains supported.
+
+### Complete Doctor registration
+
+`POST /api/auth/signup/complete`
+
+```json
+{
+  "registrationToken": "TOKEN_FROM_OTP_VERIFICATION",
   "profile": {
     "fullName": "Dr. Example Name",
     "designation": "Consultant",
@@ -119,18 +132,17 @@ In development, the response includes `developmentOtp`. This is deliberately dis
 }
 ```
 
-For a student, set `"isStudent": true` and include `"collegeId"`.
+For a PG student or resident, set `"isStudent": true` and include `"collegeId"`. The design makes designation and medical council registration optional for students. The response contains the access `token` and `user`.
 
-### Verify OTP and create an Event Organizer account
+The signup completion token expires after 10 minutes. Invalid profile data returns `400` and does not consume this token. A duplicate role returns `409`. OTP verification returns `400` for an incorrect or expired code and `429` after the configured incorrect-attempt limit or resend cooldown.
 
-`POST /api/auth/otp/verify`
+### Complete Event Organizer registration
+
+`POST /api/auth/signup/complete`
 
 ```json
 {
-  "mobile": "+919876543210",
-  "role": "EVENT_ORGANIZER",
-  "purpose": "SIGN_UP",
-  "otp": "123456",
+  "registrationToken": "TOKEN_FROM_OTP_VERIFICATION",
   "profile": {
     "organizationName": "Example Medical Events",
     "contactName": "Example Contact",
@@ -172,14 +184,16 @@ The user must already have that role.
 This is a working local authentication foundation, not a production-ready deployment. Before launch:
 
 1. Integrate an SMS OTP provider (for example, an approved Indian DLT-compliant provider). Never return OTP values in production.
-2. Add OTP resend cooldowns and per-mobile/IP throttling.
+2. Use shared rate-limit storage (such as Redis) when running multiple API instances; the current limiter uses process memory.
 3. Add email verification if required.
 4. Define the actual Event Organizer registration fields with the product owner.
 5. Add admin provisioning, audit logs, account approval and suspension workflows.
 6. Add medical council verification against the appropriate official source or manual review. The current code stores the submitted values; it does not verify them.
 7. Add event, venue, booking, payment, notification and file-upload modules as required by the full product.
-8. Configure production secrets, HTTPS, database backups, monitoring and deployment.
+8. Set `CONNECT_DB=true`, configure production secrets, HTTPS, database backups, monitoring and deployment.
+
+OTP requests are limited to 5 per IP every 15 minutes, and verification is limited to 10 per IP every 15 minutes. `OTP_TTL_SECONDS` controls code expiry (30 seconds in `.env.example`), `OTP_RESEND_COOLDOWN_SECONDS` controls when a new code can be requested (30 seconds), and `OTP_MAX_ATTEMPTS` controls incorrect verification attempts (5). Development mode returns `developmentOtp`; other environments return `503` until an SMS provider is integrated, and do not create a code.
 
 ## 6. Important implementation note
 
-The screenshot's medical council fields are treated as submitted profile data. Do not display a "verified" badge until a real verification process has succeeded. Likewise, never allow a user to assign themselves the ADMIN role through public registration.
+The medical council fields are treated as submitted profile data. Profiles with a council number start with `medicalCouncilStatus: "UNVERIFIED"`; profiles without one (permitted for PG students/residents) use `"NOT_REQUIRED"`. Do not display a "verified" badge until a real verification process has succeeded. Likewise, never allow a user to assign themselves the ADMIN role through public registration.

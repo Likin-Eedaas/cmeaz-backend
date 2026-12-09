@@ -8,6 +8,12 @@ const doctorProfileSchema = new mongoose.Schema({
   city: { type: String, trim: true },
   medicalCouncil: { type: String, trim: true },
   medicalCouncilNumber: { type: String, trim: true },
+  medicalCouncilStatus: {
+    type: String,
+    enum: ["UNVERIFIED", "PENDING", "VERIFIED", "REJECTED", "NOT_REQUIRED"],
+    default: "UNVERIFIED"
+  },
+  medicalCouncilCheckedAt: { type: Date },
   isStudent: { type: Boolean, default: false },
   collegeId: { type: String, trim: true }
 }, { _id: false });

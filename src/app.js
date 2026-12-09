@@ -1,11 +1,13 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
 const errorHandler = require("./middleware/error");
 
 const app = express();
+app.use(helmet());
 
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN
