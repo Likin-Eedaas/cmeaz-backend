@@ -107,17 +107,6 @@ exports.requestOtp = async (req, res, next) => {
       return res.status(503).json({ success: false, message: "OTP delivery is not configured" });
     }
 
-    const resendCooldownSeconds = Number(process.env.OTP_RESEND_COOLDOWN_SECONDS || 60);
-    const recentOtp = await Otp.findOne({ mobile, role, purpose }).sort({ createdAt: -1 });
-    if (recentOtp) {
-      const elapsedSeconds = Math.floor((Date.now() - recentOtp.createdAt.getTime()) / 1000);
-      if (elapsedSeconds < resendCooldownSeconds) {
-        const retryAfterSeconds = resendCooldownSeconds - elapsedSeconds;
-        res.set("Retry-After", String(retryAfterSeconds));
-        return res.status(429).json({ success: false, message: "Please wait before requesting another OTP", retryAfterSeconds });
-      }
-    }
-
     const existingUser = await User.findOne({ mobile });
 
     if (purpose === "SIGN_IN" && (!existingUser || !existingUser.roles.includes(role))) {
@@ -151,8 +140,7 @@ exports.requestOtp = async (req, res, next) => {
       success: true,
       message: "OTP generated for local development",
       developmentOtp: otp,
-      expiresInSeconds: ttlSeconds,
-      resendAvailableInSeconds: resendCooldownSeconds
+      expiresInSeconds: ttlSeconds
     });
   } catch (error) {
     next(error);
@@ -185,22 +173,7 @@ exports.verifyOtp = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "OTP expired or not found. Request a new OTP." });
     }
 
-    const maxAttempts = Number(process.env.OTP_MAX_ATTEMPTS || 5);
-    if (otpRecord.attempts >= maxAttempts) {
-      await Otp.deleteMany({ mobile, role, purpose });
-      return res.status(429).json({ success: false, message: "Too many incorrect attempts. Request a new OTP." });
-    }
-
     if (!safeHashMatch(otp, otpRecord.otpHash)) {
-      const updatedOtp = await Otp.findOneAndUpdate(
-        { _id: otpRecord._id, attempts: { $lt: maxAttempts } },
-        { $inc: { attempts: 1 } },
-        { new: true }
-      );
-      if (!updatedOtp || updatedOtp.attempts >= maxAttempts) {
-        await Otp.deleteOne({ _id: otpRecord._id });
-        return res.status(429).json({ success: false, message: "Too many incorrect attempts. Request a new OTP." });
-      }
       return res.status(400).json({ success: false, message: "Incorrect OTP" });
     }
 

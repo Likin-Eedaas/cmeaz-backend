@@ -10,9 +10,9 @@ A Node.js + Express + MongoDB starter for the CMEAZ landing-page authentication 
 - JWT authentication
 - Active-role switching
 - Protected `/api/users/me` endpoint
-- OTP hashing, expiry, and incorrect-attempt limit
+- OTP hashing and expiry
 - Development OTP returned in API response for local testing only
-- Helmet, CORS, and per-IP rate limiting on OTP request and verification endpoints
+- Helmet and CORS
 
 ## 1. Requirements
 
@@ -95,7 +95,7 @@ Doctor sign-in:
 
 Organizer sign-up/sign-in uses `"role": "EVENT_ORGANIZER"`.
 
-In development, the response includes `developmentOtp`, `expiresInSeconds`, and `resendAvailableInSeconds`. OTP values are not created or returned outside development until a delivery provider is configured.
+In development, the response includes `developmentOtp` and `expiresInSeconds`. OTP values are not created or returned outside development until a delivery provider is configured.
 
 ### Verify OTP for sign-in or sign-up
 
@@ -134,7 +134,7 @@ For sign-in, the response contains the access `token` and `user`. For sign-up, s
 
 For a PG student or resident, set `"isStudent": true` and include `"collegeId"`. The design makes designation and medical council registration optional for students. The response contains the access `token` and `user`.
 
-The signup completion token expires after 10 minutes. Invalid profile data returns `400` and does not consume this token. A duplicate role returns `409`. OTP verification returns `400` for an incorrect or expired code and `429` after the configured incorrect-attempt limit or resend cooldown.
+The signup completion token expires after 10 minutes. Invalid profile data returns `400` and does not consume this token. A duplicate role returns `409`. OTP verification returns `400` for an incorrect or expired code.
 
 ### Complete Event Organizer registration
 
@@ -184,15 +184,14 @@ The user must already have that role.
 This is a working local authentication foundation, not a production-ready deployment. Before launch:
 
 1. Integrate an SMS OTP provider (for example, an approved Indian DLT-compliant provider). Never return OTP values in production.
-2. Use shared rate-limit storage (such as Redis) when running multiple API instances; the current limiter uses process memory.
-3. Add email verification if required.
-4. Define the actual Event Organizer registration fields with the product owner.
-5. Add admin provisioning, audit logs, account approval and suspension workflows.
-6. Add medical council verification against the appropriate official source or manual review. The current code stores the submitted values; it does not verify them.
-7. Add event, venue, booking, payment, notification and file-upload modules as required by the full product.
-8. Set `CONNECT_DB=true`, configure production secrets, HTTPS, database backups, monitoring and deployment.
+2. Add email verification if required.
+3. Define the actual Event Organizer registration fields with the product owner.
+4. Add admin provisioning, audit logs, account approval and suspension workflows.
+5. Add medical council verification against the appropriate official source or manual review. The current code stores the submitted values; it does not verify them.
+6. Add event, venue, booking, payment, notification and file-upload modules as required by the full product.
+7. Set `CONNECT_DB=true`, configure production secrets, HTTPS, database backups, monitoring and deployment.
 
-OTP requests are limited to 5 per IP every 15 minutes, and verification is limited to 10 per IP every 15 minutes. `OTP_TTL_SECONDS` controls code expiry (30 seconds in `.env.example`), `OTP_RESEND_COOLDOWN_SECONDS` controls when a new code can be requested (30 seconds), and `OTP_MAX_ATTEMPTS` controls incorrect verification attempts (5). Development mode returns `developmentOtp`; other environments return `503` until an SMS provider is integrated, and do not create a code.
+`OTP_TTL_SECONDS` controls code expiry (30 seconds in `.env.example`). Development mode returns `developmentOtp`; other environments return `503` until an SMS provider is integrated, and do not create a code.
 
 ## 6. Important implementation note
 
