@@ -191,7 +191,7 @@ This is a working local authentication foundation, not a production-ready deploy
 6. Add event, venue, booking, payment, notification and file-upload modules as required by the full product.
 7. Set `CONNECT_DB=true`, configure production secrets, HTTPS, database backups, monitoring and deployment.
 
-`OTP_TTL_SECONDS` controls code expiry (30 seconds in `.env.example`). Development mode returns `developmentOtp`; other environments return `503` until an SMS provider is integrated, and do not create a code.
+`OTP_TTL_SECONDS` controls code expiry (30 seconds in `.env.example`), and `OTP_RESEND_COOLDOWN_SECONDS` controls when another code can be requested (60 seconds in `.env.example`). Development mode returns `developmentOtp`; other environments return `503` until an SMS provider is integrated, and do not create a code.
 
 ## 6. Important implementation note
 

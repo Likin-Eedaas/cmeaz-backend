@@ -9,6 +9,18 @@ const mobileSchema = z.string().regex(/^\+[1-9]\d{7,14}$/, "Use international fo
 const roleSchema = z.enum(["DOCTOR", "EVENT_ORGANIZER"]);
 const purposeSchema = z.enum(["SIGN_IN", "SIGN_UP"]);
 const otpRequestSchema = z.object({ mobile: mobileSchema, role: roleSchema, purpose: purposeSchema }).strict();
+const medicalCouncils = {
+  "1": "Telangana State Medical Council",
+  "2": "Karnataka Medical Council",
+  "3": "Andhra Pradesh Medical Council",
+  "4": "Maharashtra Medical Council"
+};
+const medicalCouncilSchema = z.union([z.string(), z.number()])
+  .transform((value) => String(value).trim())
+  .transform((value) => medicalCouncils[value] || value)
+  .pipe(z.string().max(150))
+  .optional()
+  .transform((value) => value || undefined);
 
 const doctorSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -16,7 +28,7 @@ const doctorSchema = z.object({
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   specialty: z.string().trim().min(2).max(100),
   city: z.string().trim().min(2).max(100),
-  medicalCouncil: z.string().trim().max(150).optional().transform((value) => value || undefined),
+  medicalCouncil: medicalCouncilSchema,
   medicalCouncilNumber: z.string().trim().max(80).optional().transform((value) => value || undefined),
   isStudent: z.boolean().optional().default(false),
   collegeId: z.string().min(1).max(10_000_000).optional()
@@ -120,27 +132,41 @@ exports.requestOtp = async (req, res, next) => {
       return res.status(409).json({ success: false, message: "An account already exists for this mobile number and role. Please sign in." });
     }
 
+    const resendCooldownSeconds = Number(process.env.OTP_RESEND_COOLDOWN_SECONDS || 60);
+    const recentOtp = await Otp.findOne({ mobile, role, purpose }).sort({ createdAt: -1 });
+    if (recentOtp) {
+      const elapsedSeconds = Math.floor((Date.now() - recentOtp.createdAt.getTime()) / 1000);
+      if (elapsedSeconds < resendCooldownSeconds) {
+        const retryAfterSeconds = resendCooldownSeconds - elapsedSeconds;
+        res.set("Retry-After", String(retryAfterSeconds));
+        return res.status(429).json({ success: false, message: "Please wait before requesting another OTP", retryAfterSeconds });
+      }
+    }
+
     if (purpose === "SIGN_UP") {
       await SignupChallenge.deleteOne({ mobile, role });
     }
     await Otp.deleteMany({ mobile, role, purpose });
 
     const otp = generateOtp();
-    const ttlSeconds = Number(process.env.OTP_TTL_SECONDS || 300);
+    const ttlSeconds = Number(process.env.OTP_TTL_SECONDS || 30);
+    const now = Date.now();
 
     await Otp.create({
       mobile,
       role,
       purpose,
       otpHash: hashOtp(otp),
-      expiresAt: new Date(Date.now() + ttlSeconds * 1000)
+      otpExpiresAt: new Date(now + ttlSeconds * 1000),
+      expiresAt: new Date(now + Math.max(ttlSeconds, resendCooldownSeconds) * 1000)
     });
 
     return res.json({
       success: true,
       message: "OTP generated for local development",
       developmentOtp: otp,
-      expiresInSeconds: ttlSeconds
+      expiresInSeconds: ttlSeconds,
+      resendAvailableInSeconds: resendCooldownSeconds
     });
   } catch (error) {
     next(error);
@@ -169,7 +195,7 @@ exports.verifyOtp = async (req, res, next) => {
 
     const otpRecord = await Otp.findOne({ mobile, role, purpose }).sort({ createdAt: -1 });
 
-    if (!otpRecord || otpRecord.expiresAt <= new Date()) {
+    if (!otpRecord || !otpRecord.otpExpiresAt || otpRecord.otpExpiresAt <= new Date()) {
       return res.status(400).json({ success: false, message: "OTP expired or not found. Request a new OTP." });
     }
 
