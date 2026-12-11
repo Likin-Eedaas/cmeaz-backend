@@ -19,7 +19,7 @@ const doctorSchema = z.object({
   medicalCouncil: z.string().trim().max(150).optional().transform((value) => value || undefined),
   medicalCouncilNumber: z.string().trim().max(80).optional().transform((value) => value || undefined),
   isStudent: z.boolean().optional().default(false),
-  collegeId: z.string().trim().min(2).max(100).optional()
+  collegeId: z.string().min(1).max(10_000_000).optional()
 }).strict().superRefine((data, ctx) => {
   if (data.isStudent && !data.collegeId) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["collegeId"], message: "College ID is required for student registration" });

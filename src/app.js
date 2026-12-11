@@ -15,7 +15,7 @@ app.use(cors({
     : true,
   credentials: true
 }));
-app.use(express.json({ limit: "20kb" }));
+app.use(express.json({ limit: "10mb" }));
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "CMEAZ API is running" });

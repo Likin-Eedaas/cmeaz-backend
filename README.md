@@ -132,7 +132,7 @@ For sign-in, the response contains the access `token` and `user`. For sign-up, s
 }
 ```
 
-For a PG student or resident, set `"isStudent": true` and include `"collegeId"`. The design makes designation and medical council registration optional for students. The response contains the access `token` and `user`.
+For a PG student or resident, set `"isStudent": true` and include `"collegeId"` as the image string received from the frontend (for example, a data URL). The backend stores it in `doctorProfile.collegeId`. The design makes designation and medical council registration optional for students. The response contains the access `token` and `user`.
 
 The signup completion token expires after 10 minutes. Invalid profile data returns `400` and does not consume this token. A duplicate role returns `409`. OTP verification returns `400` for an incorrect or expired code.
 
