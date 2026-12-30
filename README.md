@@ -161,9 +161,25 @@ The signup completion token expires after 10 minutes. Invalid profile data retur
 }
 ```
 
-`gstin`, `designation`, and `cancelledCheque` are optional; `pan` must be a valid 10-character PAN. `mobileNumber` is required and must use international format (for example, `+919876543210`). The society registration and PAN card documents are required, and `agreeToTerms` must be `true`. Send each document as a string (for example, a data URL or base64 string); the backend stores the supplied strings in the organizer profile. The JSON request body limit is 10 MB.
+The organizer registration profile fields are:
 
-The organizer's `mobile` is the OTP-verified account number from the sign-up request. It is saved as both `user.mobile` and `user.organizerProfile.mobile`. The separate `profile.mobileNumber` is the organizer's contact number.
+| Field | Requirement |
+| --- | --- |
+| `organizationName` | Required; 2-150 characters |
+| `organizationType` | Required; 2-100 characters |
+| `gstin` | Optional; up to 15 characters |
+| `pan` | Required; valid 10-character PAN |
+| `city` | Required; 2-100 characters |
+| `fullName` | Required; 2-100 characters |
+| `mobileNumber` | Required contact number in international format, e.g. `+919876543210` |
+| `designation` | Optional; up to 100 characters |
+| `email` | Required; valid email address |
+| `societyRegistration` | Required document string (for example, a data URL or base64 string) |
+| `panCard` | Required document string (for example, a data URL or base64 string) |
+| `cancelledCheque` | Optional document string |
+| `agreeToTerms` | Required; must be `true` |
+
+The organizer's `mobile` is the OTP-verified account number from the sign-up request. It is saved as both `user.mobile` and `user.organizerProfile.mobile`. The separate `profile.mobileNumber` is the organizer's contact number. The JSON request body limit is 10 MB.
 
 ### Get current user
 
