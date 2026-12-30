@@ -162,6 +162,8 @@ The signup completion token expires after 10 minutes. Invalid profile data retur
 
 `gstin`, `designation`, and `cancelledCheque` are optional; `pan` must be a valid 10-character PAN. The society registration and PAN card documents are required, and `agreeToTerms` must be `true`. Send each document as a string (for example, a data URL or base64 string); the backend stores the supplied strings in the organizer profile. The JSON request body limit is 10 MB.
 
+The organizer's `mobile` is the OTP-verified number from the sign-up request. It is saved as both `user.mobile` and `user.organizerProfile.mobile`; do not submit a second mobile number in the profile.
+
 ### Get current user
 
 `GET /api/users/me`

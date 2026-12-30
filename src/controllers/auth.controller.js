@@ -255,7 +255,7 @@ exports.verifyOtp = async (req, res, next) => {
           medicalCouncilStatus: profileData.medicalCouncilNumber ? "UNVERIFIED" : "NOT_REQUIRED"
         };
       }
-      if (role === "EVENT_ORGANIZER") user.organizerProfile = profileData;
+      if (role === "EVENT_ORGANIZER") user.organizerProfile = { ...profileData, mobile };
       user.isActive = true;
       await user.save();
     }
@@ -319,7 +319,7 @@ exports.completeSignup = async (req, res, next) => {
         medicalCouncilStatus: profileResult.data.medicalCouncilNumber ? "UNVERIFIED" : "NOT_REQUIRED"
       };
     }
-    else user.organizerProfile = profileResult.data;
+    else user.organizerProfile = { ...profileResult.data, mobile: challenge.sub };
     user.isActive = true;
     user.activeRole = challenge.role;
     await user.save();
