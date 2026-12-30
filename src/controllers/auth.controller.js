@@ -45,10 +45,17 @@ const doctorSchema = z.object({
 
 const organizerSchema = z.object({
   organizationName: z.string().trim().min(2).max(150),
-  contactName: z.string().trim().min(2).max(100),
+  organizationType: z.string().trim().min(2).max(100),
+  gstin: z.string().trim().max(15).optional().transform((value) => value ? value.toUpperCase() : undefined),
+  pan: z.string().trim().toUpperCase().regex(/^[A-Z]{5}\d{4}[A-Z]$/, "Enter a valid PAN").max(10),
+  city: z.string().trim().min(2).max(100),
+  fullName: z.string().trim().min(2).max(100),
   designation: z.string().trim().max(100).optional().transform((value) => value || undefined),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
-  city: z.string().trim().min(2).max(100)
+  societyRegistration: z.string().min(1).max(10_000_000),
+  panCard: z.string().min(1).max(10_000_000),
+  cancelledCheque: z.string().min(1).max(10_000_000).optional(),
+  agreeToTerms: z.literal(true)
 }).strict();
 
 const otpVerifySchema = z.object({

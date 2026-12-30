@@ -144,16 +144,23 @@ The signup completion token expires after 10 minutes. Invalid profile data retur
 {
   "registrationToken": "TOKEN_FROM_OTP_VERIFICATION",
   "profile": {
-    "organizationName": "Example Medical Events",
-    "contactName": "Example Contact",
-    "designation": "Coordinator",
-    "email": "organizer@example.com",
-    "city": "Hyderabad"
+    "organizationName": "Hyderabad Neonatal Forum",
+    "organizationType": "Medical society or association",
+    "gstin": "36AABTH4471K1Z2",
+    "pan": "AABTH4471K",
+    "city": "Hyderabad",
+    "fullName": "Dr. Suresh Kumar",
+    "designation": "Secretary",
+    "email": "events@hnforum.org",
+    "societyRegistration": "DATA_URL_OR_BASE64_STRING",
+    "panCard": "DATA_URL_OR_BASE64_STRING",
+    "cancelledCheque": "DATA_URL_OR_BASE64_STRING",
+    "agreeToTerms": true
   }
 }
 ```
 
-The organizer profile fields are starter assumptions because the supplied screenshot shows the organizer sign-in screen but does not show its registration form.
+`gstin`, `designation`, and `cancelledCheque` are optional; `pan` must be a valid 10-character PAN. The society registration and PAN card documents are required, and `agreeToTerms` must be `true`. Send each document as a string (for example, a data URL or base64 string); the backend stores the supplied strings in the organizer profile. The JSON request body limit is 10 MB.
 
 ### Get current user
 
@@ -185,7 +192,7 @@ This is a working local authentication foundation, not a production-ready deploy
 
 1. Integrate an SMS OTP provider (for example, an approved Indian DLT-compliant provider). Never return OTP values in production.
 2. Add email verification if required.
-3. Define the actual Event Organizer registration fields with the product owner.
+3. Configure secure document storage and access controls before using registration document strings in production.
 4. Add admin provisioning, audit logs, account approval and suspension workflows.
 5. Add medical council verification against the appropriate official source or manual review. The current code stores the submitted values; it does not verify them.
 6. Add event, venue, booking, payment, notification and file-upload modules as required by the full product.

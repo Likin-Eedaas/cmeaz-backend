@@ -20,10 +20,17 @@ const doctorProfileSchema = new mongoose.Schema({
 
 const organizerProfileSchema = new mongoose.Schema({
   organizationName: { type: String, trim: true },
-  contactName: { type: String, trim: true },
+  organizationType: { type: String, trim: true },
+  gstin: { type: String, trim: true, uppercase: true },
+  pan: { type: String, trim: true, uppercase: true },
+  city: { type: String, trim: true },
+  fullName: { type: String, trim: true },
   designation: { type: String, trim: true },
   email: { type: String, trim: true, lowercase: true },
-  city: { type: String, trim: true }
+  societyRegistration: { type: String },
+  panCard: { type: String },
+  cancelledCheque: { type: String },
+  agreeToTerms: { type: Boolean }
 }, { _id: false });
 
 const userSchema = new mongoose.Schema({
