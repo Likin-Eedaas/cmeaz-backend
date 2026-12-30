@@ -2,7 +2,7 @@
   "info": {
     "name": "CMEAZ - Event Organizer Registration",
     "_postman_id": "5749061f-0f30-4c50-9bb2-3f45f94ec00c",
-    "description": "Register an event organizer using an OTP-verified mobile number. The verified number is also stored in organizerProfile.mobile.",
+    "description": "Register an event organizer using an OTP-verified account mobile and a separate contact mobileNumber.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,6 +13,10 @@
     {
       "key": "mobile",
       "value": "+919876543210"
+    },
+    {
+      "key": "mobileNumber",
+      "value": "+919876543211"
     },
     {
       "key": "otp",
@@ -94,7 +98,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"registrationToken\": \"{{registrationToken}}\",\n  \"profile\": {\n    \"organizationName\": \"Hyderabad Neonatal Forum\",\n    \"organizationType\": \"Medical society or association\",\n    \"gstin\": \"36AABTH4471K1Z2\",\n    \"pan\": \"AABTH4471K\",\n    \"city\": \"Hyderabad\",\n    \"fullName\": \"Dr. Suresh Kumar\",\n    \"designation\": \"Secretary\",\n    \"email\": \"events@hnforum.org\",\n    \"societyRegistration\": \"DATA_URL_OR_BASE64_STRING\",\n    \"panCard\": \"DATA_URL_OR_BASE64_STRING\",\n    \"cancelledCheque\": \"DATA_URL_OR_BASE64_STRING\",\n    \"agreeToTerms\": true\n  }\n}",
+          "raw": "{\n  \"registrationToken\": \"{{registrationToken}}\",\n  \"profile\": {\n    \"organizationName\": \"Hyderabad Neonatal Forum\",\n    \"organizationType\": \"Medical society or association\",\n    \"gstin\": \"36AABTH4471K1Z2\",\n    \"pan\": \"AABTH4471K\",\n    \"city\": \"Hyderabad\",\n    \"fullName\": \"Dr. Suresh Kumar\",\n    \"mobileNumber\": \"{{mobileNumber}}\",\n    \"designation\": \"Secretary\",\n    \"email\": \"events@hnforum.org\",\n    \"societyRegistration\": \"DATA_URL_OR_BASE64_STRING\",\n    \"panCard\": \"DATA_URL_OR_BASE64_STRING\",\n    \"cancelledCheque\": \"DATA_URL_OR_BASE64_STRING\",\n    \"agreeToTerms\": true\n  }\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -109,9 +113,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"verified mobile is included in organizer profile\", function () {",
+              "pm.test(\"verified and contact mobiles are saved in organizer profile\", function () {",
               "  const body = pm.response.json();",
               "  pm.expect(body.user.organizerProfile.mobile).to.eql(pm.collectionVariables.get(\"mobile\"));",
+              "  pm.expect(body.user.organizerProfile.mobileNumber).to.eql(pm.collectionVariables.get(\"mobileNumber\"));",
               "});"
             ]
           }

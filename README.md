@@ -150,6 +150,7 @@ The signup completion token expires after 10 minutes. Invalid profile data retur
     "pan": "AABTH4471K",
     "city": "Hyderabad",
     "fullName": "Dr. Suresh Kumar",
+    "mobileNumber": "+919876543211",
     "designation": "Secretary",
     "email": "events@hnforum.org",
     "societyRegistration": "DATA_URL_OR_BASE64_STRING",
@@ -160,9 +161,9 @@ The signup completion token expires after 10 minutes. Invalid profile data retur
 }
 ```
 
-`gstin`, `designation`, and `cancelledCheque` are optional; `pan` must be a valid 10-character PAN. The society registration and PAN card documents are required, and `agreeToTerms` must be `true`. Send each document as a string (for example, a data URL or base64 string); the backend stores the supplied strings in the organizer profile. The JSON request body limit is 10 MB.
+`gstin`, `designation`, and `cancelledCheque` are optional; `pan` must be a valid 10-character PAN. `mobileNumber` is required and must use international format (for example, `+919876543210`). The society registration and PAN card documents are required, and `agreeToTerms` must be `true`. Send each document as a string (for example, a data URL or base64 string); the backend stores the supplied strings in the organizer profile. The JSON request body limit is 10 MB.
 
-The organizer's `mobile` is the OTP-verified number from the sign-up request. It is saved as both `user.mobile` and `user.organizerProfile.mobile`; do not submit a second mobile number in the profile.
+The organizer's `mobile` is the OTP-verified account number from the sign-up request. It is saved as both `user.mobile` and `user.organizerProfile.mobile`. The separate `profile.mobileNumber` is the organizer's contact number.
 
 ### Get current user
 

@@ -25,6 +25,7 @@ const organizerProfileSchema = new mongoose.Schema({
   pan: { type: String, trim: true, uppercase: true },
   city: { type: String, trim: true },
   fullName: { type: String, trim: true },
+  mobileNumber: { type: String, trim: true },
   designation: { type: String, trim: true },
   email: { type: String, trim: true, lowercase: true },
   mobile: { type: String, trim: true },

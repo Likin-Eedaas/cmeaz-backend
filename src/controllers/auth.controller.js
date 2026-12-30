@@ -50,6 +50,7 @@ const organizerSchema = z.object({
   pan: z.string().trim().toUpperCase().regex(/^[A-Z]{5}\d{4}[A-Z]$/, "Enter a valid PAN").max(10),
   city: z.string().trim().min(2).max(100),
   fullName: z.string().trim().min(2).max(100),
+  mobileNumber: mobileSchema,
   designation: z.string().trim().max(100).optional().transform((value) => value || undefined),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   societyRegistration: z.string().min(1).max(10_000_000),
